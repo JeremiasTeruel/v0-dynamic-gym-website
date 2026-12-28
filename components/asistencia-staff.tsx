@@ -1,8 +1,9 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { RefreshCw, LogIn, LogOut, Briefcase } from "lucide-react"
+import { RefreshCw, LogIn, LogOut, Briefcase, Calendar } from "lucide-react"
 import LoadingDumbbell from "@/components/loading-dumbbell"
+import HistoricoAsistenciaStaffModal from "@/components/historico-asistencia-staff-modal"
 
 interface AsistenciaStaffRegistro {
   _id: string
@@ -17,6 +18,7 @@ interface AsistenciaStaffRegistro {
 export default function AsistenciaStaff() {
   const [asistencias, setAsistencias] = useState<AsistenciaStaffRegistro[]>([])
   const [cargando, setCargando] = useState(true)
+  const [historicoAbierto, setHistoricoAbierto] = useState(false)
 
   const formatTime = (isoString: string | null) => {
     if (!isoString) return "—"
@@ -57,14 +59,23 @@ export default function AsistenciaStaff() {
           <Briefcase className="h-6 w-6 text-green-600 dark:text-green-400" />
           Asistencia Staff
         </h2>
-        <button
-          onClick={cargarAsistencias}
-          className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none"
-          disabled={cargando}
-          title="Recargar asistencia de staff"
-        >
-          <RefreshCw className={`h-5 w-5 ${cargando ? "animate-spin" : ""}`} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setHistoricoAbierto(true)}
+            className="flex items-center gap-2 px-3 py-2 bg-green-600 dark:bg-green-700 text-white text-sm rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors"
+          >
+            <Calendar className="h-4 w-4" />
+            Histórico
+          </button>
+          <button
+            onClick={cargarAsistencias}
+            className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none"
+            disabled={cargando}
+            title="Recargar asistencia de staff"
+          >
+            <RefreshCw className={`h-5 w-5 ${cargando ? "animate-spin" : ""}`} />
+          </button>
+        </div>
       </div>
 
       {cargando ? (
@@ -163,6 +174,8 @@ export default function AsistenciaStaff() {
           </div>
         </>
       )}
+
+      <HistoricoAsistenciaStaffModal isOpen={historicoAbierto} onClose={() => setHistoricoAbierto(false)} />
     </div>
   )
 }
