@@ -4,6 +4,17 @@ import { getMongoDb } from "@/lib/mongodb"
 const STAFF_COLLECTION = "staff"
 const ASISTENCIA_COLLECTION = "asistenciaStaff"
 
+// Fecha (YYYY-MM-DD) en hora de Argentina, para que el día coincida con el del gimnasio
+// y no cambie a las 21:00 por el huso UTC del servidor.
+const ZONA_HORARIA = "America/Argentina/Buenos_Aires"
+const fechaLocal = (d: Date = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: ZONA_HORARIA,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d)
+
 // POST - Marcar ingreso o salida de un miembro del staff
 export async function POST(request: Request) {
   try {
@@ -27,7 +38,7 @@ export async function POST(request: Request) {
     }
 
     const ahora = new Date()
-    const fechaHoy = ahora.toISOString().split("T")[0]
+    const fechaHoy = fechaLocal(ahora)
 
     // Buscar si ya marcó asistencia hoy
     const registroHoy = await asistenciaCollection.findOne({ dni, fecha: fechaHoy })
@@ -96,7 +107,7 @@ export async function GET(request: Request) {
     const db = await getMongoDb()
     const asistenciaCollection = db.collection(ASISTENCIA_COLLECTION)
 
-    const fechaBusqueda = fecha || new Date().toISOString().split("T")[0]
+    const fechaBusqueda = fecha || fechaLocal()
 
     const asistencias = await asistenciaCollection
       .find({ fecha: fechaBusqueda })
