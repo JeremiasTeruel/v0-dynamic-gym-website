@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { getMongoDb } from "@/lib/mongodb"
+import { fechaLocal } from "@/lib/fecha-local"
 
 const STAFF_COLLECTION = "staff"
 const ASISTENCIA_COLLECTION = "asistenciaStaff"
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     }
 
     const ahora = new Date()
-    const fechaHoy = ahora.toISOString().split("T")[0]
+    const fechaHoy = fechaLocal(ahora)
 
     // Buscar si ya marcó asistencia hoy
     const registroHoy = await asistenciaCollection.findOne({ dni, fecha: fechaHoy })
@@ -96,7 +97,7 @@ export async function GET(request: Request) {
     const db = await getMongoDb()
     const asistenciaCollection = db.collection(ASISTENCIA_COLLECTION)
 
-    const fechaBusqueda = fecha || new Date().toISOString().split("T")[0]
+    const fechaBusqueda = fecha || fechaLocal()
 
     const asistencias = await asistenciaCollection
       .find({ fecha: fechaBusqueda })

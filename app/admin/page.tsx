@@ -38,6 +38,7 @@ import AsistenciaStaff from "@/components/asistencia-staff"
 import { useMobile } from "@/hooks/use-mobile"
 import type { Usuario } from "@/data/usuarios"
 import { ACTIVIDADES_OPCIONES } from "@/data/usuarios"
+import { fechaLocal } from "@/lib/fecha-local"
 import Alert from "@/components/alert"
 import LoadingDumbbell from "@/components/loading-dumbbell"
 import ThemeToggle from "@/components/theme-toggle"
@@ -382,12 +383,14 @@ export default function Admin() {
 
       if (cajaData.cajaAbierta && cajaData.caja) {
         console.log("[v0] Cargando ingresos para caja:", cajaData.caja.id)
-        const response = await fetch(`/api/ingresos/caja/${cajaData.caja.id}`)
+        const response = await fetch(`/api/ingresos/caja/${cajaData.caja.id}`, { cache: "no-store" })
 
         if (response.ok) {
           const ingresos = await response.json()
-          console.log("[v0] Ingresos de la caja cargados:", ingresos.length)
-          setIngresosDia(ingresos)
+          const fechaHoy = fechaLocal()
+          const ingresosDelDia = ingresos.filter((ingreso: { fecha?: string }) => ingreso.fecha === fechaHoy)
+          console.log("[v0] Ingresos de la caja cargados:", ingresosDelDia.length, "de", ingresos.length)
+          setIngresosDia(ingresosDelDia)
         } else {
           console.error("[v0] Error al cargar ingresos:", response.status)
           setIngresosDia([])

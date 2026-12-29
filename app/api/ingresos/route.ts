@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { getMongoDb } from "@/lib/mongodb"
+import { fechaLocal } from "@/lib/fecha-local"
 
 // POST - Registrar un ingreso de usuario
 export async function POST(request: Request) {
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
 
     // Obtener fecha actual
     const hoy = new Date()
-    const fechaHoy = hoy.toISOString().split("T")[0]
+    const fechaHoy = fechaLocal(hoy)
 
     const ingresoExistenteHoy = await ingresosCollection.findOne({
       dni,
@@ -75,7 +76,7 @@ export async function GET(request: Request) {
     const ingresosCollection = db.collection("ingresos")
 
     // Si no se especifica fecha, usar la fecha actual
-    const fechaBusqueda = fecha || new Date().toISOString().split("T")[0]
+    const fechaBusqueda = fecha || fechaLocal()
 
     // Buscar ingresos del día
     const ingresos = await ingresosCollection.find({ fecha: fechaBusqueda }).sort({ timestamp: 1 }).toArray()

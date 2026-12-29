@@ -18,6 +18,7 @@ import ResumenIngresos from "@/components/resumen-ingresos"
 import { useMobile } from "@/hooks/use-mobile"
 import type { RegistroPago } from "@/context/gym-context"
 import Alert from "@/components/alert"
+import { fechaLocal } from "@/lib/fecha-local"
 
 export default function ControlPagos() {
   const { usuarios, cargando, obtenerPagosPorFecha, obtenerPagosPorRango } = useGymContext()
@@ -82,7 +83,7 @@ export default function ControlPagos() {
   const cerrarCaja = async (tipoCierre: "parcial" | "completo" = "completo") => {
     try {
       const hoy = new Date()
-      const fechaHoy = hoy.toISOString().split("T")[0]
+      const fechaHoy = fechaLocal(hoy)
 
       console.log("[v0] Cerrando caja. Tipo:", tipoCierre)
 
