@@ -1,19 +1,9 @@
 import { NextResponse } from "next/server"
 import { getMongoDb } from "@/lib/mongodb"
+import { fechaLocal } from "@/lib/fecha-local"
 
 const STAFF_COLLECTION = "staff"
 const ASISTENCIA_COLLECTION = "asistenciaStaff"
-
-// Fecha (YYYY-MM-DD) en hora de Argentina, para que el día coincida con el del gimnasio
-// y no cambie a las 21:00 por el huso UTC del servidor.
-const ZONA_HORARIA = "America/Argentina/Buenos_Aires"
-const fechaLocal = (d: Date = new Date()) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: ZONA_HORARIA,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d)
 
 // POST - Marcar ingreso o salida de un miembro del staff
 export async function POST(request: Request) {
